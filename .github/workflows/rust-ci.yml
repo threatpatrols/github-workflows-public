@@ -1,0 +1,143 @@
+name: "Rust CI"
+
+on:
+  workflow_call:
+    inputs:
+      binary_name:
+        description: "Binary filename produced by build (optional; when set, uploaded as an artifact)"
+        type: string
+        required: false
+        default: ""
+      use_make_targets:
+        description: "Run Makefile targets (fmt-check, clippy, build, smoke, info) on Linux"
+        type: boolean
+        required: false
+        default: true
+      run_smoke:
+        description: "Run 'make smoke' after 'make build' (when use_make_targets is true)"
+        type: boolean
+        required: false
+        default: true
+      run_info:
+        description: "Run 'make info' after build (when use_make_targets is true)"
+        type: boolean
+        required: false
+        default: true
+      artifact_path:
+        description: "Path to binary artifact to upload on Linux (defaults to ./<binary_name>)"
+        type: string
+        required: false
+        default: ""
+      artifact_retention_days:
+        description: "Artifact retention days for Linux binary upload"
+        type: number
+        required: false
+        default: 14
+      run_macos:
+        description: "Also run clippy, tests, and release build on macos-latest"
+        type: boolean
+        required: false
+        default: false
+      macos_smoke_command:
+        description: "Optional smoke command to run after macOS release build"
+        type: string
+        required: false
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: rust-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-linux:
+    name: "Linux - Format, Clippy, Build & Test"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check formatting (make)
+        if: ${{ inputs.use_make_targets }}
+        run: make fmt-check
+
+      - name: Run Clippy (make)
+        if: ${{ inputs.use_make_targets }}
+        run: make clippy
+
+      - name: Build and test (make)
+        if: ${{ inputs.use_make_targets }}
+        run: make build
+
+      - name: Run host smoke test (make)
+        if: ${{ inputs.use_make_targets && inputs.run_smoke }}
+        run: make smoke
+
+      - name: Inspect binary linkage and size (make)
+        if: ${{ inputs.use_make_targets && inputs.run_info }}
+        run: make info
+
+      - name: Install Rust toolchain (cargo mode)
+        if: ${{ !inputs.use_make_targets }}
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Format, Clippy & Test (cargo mode)
+        if: ${{ !inputs.use_make_targets }}
+        run: |
+          set -euo pipefail
+          cargo fmt --all -- --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test --locked
+
+      - name: Upload linux/amd64 binary artifact
+        if: ${{ inputs.binary_name != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.binary_name }}-linux-amd64
+          path: ${{ inputs.artifact_path != '' && inputs.artifact_path || format('./{0}', inputs.binary_name) }}
+          retention-days: ${{ inputs.artifact_retention_days }}
+
+  verify-macos:
+    name: "macOS - Clippy, Test & Release Build"
+    if: ${{ inputs.run_macos }}
+    runs-on: macos-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          components: clippy
+
+      - name: Run Clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Run tests
+        run: cargo test --locked
+
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Run macOS smoke command
+        if: ${{ inputs.macos_smoke_command != '' }}
+        env:
+          SMOKE_CMD: ${{ inputs.macos_smoke_command }}
+        run: |
+          set -euo pipefail
+          bash -euo pipefail -c "$SMOKE_CMD"
