@@ -4,7 +4,7 @@
 [![Docs](https://github.com/threatpatrols/github-workflows-public/actions/workflows/meta-docs.yml/badge.svg?branch=main)](https://github.com/threatpatrols/github-workflows-public/actions/workflows/meta-docs.yml)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/threatpatrols/github-workflows-public/blob/main/LICENSE)
 
-Shared, security-hardened reusable GitHub Actions workflows authored and maintained by **Threat Patrols Pty Ltd** — full documentation at **[threatpatrols.github.io/github-workflows-public](https://threatpatrols.github.io/github-workflows-public/)**.
+Shared, security-hardened reusable GitHub Actions workflows — full documentation at **[threatpatrols.github.io/github-workflows-public](https://threatpatrols.github.io/github-workflows-public/)**.
 
 Designed to be called via `workflow_call` with full 40-character commit SHA pinning and automated Dependabot updates.
 
@@ -42,3 +42,7 @@ GitHub Actions requires all `workflow_call` files to live directly in `.github/w
 ## License
 
 MIT License — see [LICENSE](LICENSE).
+
+---
+
+Maintained by Threat Patrols Pty Ltd at [github.com/threatpatrols/github-workflows-public](https://github.com/threatpatrols/github-workflows-public).

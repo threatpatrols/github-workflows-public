@@ -19,7 +19,9 @@ nav = [
     { "Docs Workflows" = "docs-workflows.md" },
     { "License" = "license.md" },
   ] },
+  { "Releases" = "https://github.com/threatpatrols/github-workflows-public/releases" },
   { "GitHub" = "https://github.com/threatpatrols" },
+  { "Threat Patrols" = "https://www.threatpatrols.com" },
 ]
 
 [project.theme]
@@ -47,6 +49,10 @@ code = "Roboto Mono"
 [[project.extra.social]]
 icon = "fontawesome/brands/github"
 link = "https://github.com/threatpatrols/github-workflows-public"
+
+[[project.extra.social]]
+icon = "octicons/browser-16"
+link = "https://www.threatpatrols.com"
 
 [project.markdown_extensions]
 abbr = {}

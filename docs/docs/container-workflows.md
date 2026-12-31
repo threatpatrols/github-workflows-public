@@ -55,7 +55,7 @@ jobs:
       id-token: write
       attestations: write
     with:
-      image_name: exiftool-web
+      image_name: docker-cfwarp
     secrets:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
@@ -65,7 +65,7 @@ jobs:
 
 | Input | Type | Required | Default | Description |
 | --- | --- | :---: | --- | --- |
-| `image_name` | string | Yes | — | Image name without namespace (e.g. `exiftool-web`) |
+| `image_name` | string | Yes | — | Image name without namespace (e.g. `docker-cfwarp`) |
 | `context` | string | No | `.` | Docker build context directory |
 | `dockerfile` | string | No | `Dockerfile` | Path to Dockerfile |
 | `platforms` | string | No | `linux/amd64` | Target platforms (e.g. `linux/amd64,linux/arm64` for opt-in multi-arch) |
@@ -117,12 +117,28 @@ jobs:
     permissions:
       contents: read
     with:
-      dockerhub_repository: threatpatrols/exiftool-web
-      short_description: "WebAssembly ExifTool metadata extractor served via unprivileged nginx"
+      dockerhub_repository: threatpatrols/docker-cfwarp
+      short_description: "Cloudflare WARP Docker container providing a NAT gateway and GOST SOCKS5/HTTP proxy"
     secrets:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 ```
+
+### Inputs Reference
+
+| Input | Type | Required | Default | Description |
+| --- | --- | :---: | --- | --- |
+| `dockerhub_repository` | string | Yes | — | Target Docker Hub repository (`<namespace>/<repo>`, e.g. `threatpatrols/docker-cfwarp`) |
+| `short_description` | string | No | `""` | Short repository description shown on Docker Hub |
+| `readme_filepath` | string | No | `./README.md` | Path to the Markdown file synced as the Docker Hub description |
+| `enable_url_completion` | boolean | No | `true` | Rewrite relative links in `README.md` to absolute GitHub URLs |
+
+### Secrets Reference
+
+| Secret | Required | Description |
+| --- | :---: | --- |
+| `DOCKERHUB_USERNAME` | Yes | Docker Hub username |
+| `DOCKERHUB_TOKEN` | Yes | Docker Hub access token with Read & Write permissions |
 
 ---
 

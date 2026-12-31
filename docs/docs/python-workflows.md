@@ -42,7 +42,7 @@ permissions: {}
 
 jobs:
   tests:
-    uses: threatpatrols/github-workflows-public/.github/workflows/python-test.yml@<40-char-sha> # v1.2.0
+    uses: threatpatrols/github-workflows-public/.github/workflows/python-test.yml@<40-char-sha> # v1.0.0
     permissions:
       contents: read
     with:
@@ -98,7 +98,7 @@ concurrency:
 jobs:
   tests:
     name: "Test suite (reusable)"
-    uses: threatpatrols/github-workflows-public/.github/workflows/python-test.yml@<40-char-sha> # v1.3.0
+    uses: threatpatrols/github-workflows-public/.github/workflows/python-test.yml@<40-char-sha> # v1.0.0
     permissions:
       contents: read
     with:
@@ -107,7 +107,7 @@ jobs:
   build:
     name: "Build, Checksum & SBOM"
     needs: [tests]
-    uses: threatpatrols/github-workflows-public/.github/workflows/python-build.yml@<40-char-sha> # v1.3.0
+    uses: threatpatrols/github-workflows-public/.github/workflows/python-build.yml@<40-char-sha> # v1.0.0
     permissions:
       contents: read
     with:
@@ -136,14 +136,14 @@ jobs:
   github-release:
     name: "Attest & Create GitHub Release"
     needs: [build, publish-pypi]
-    uses: threatpatrols/github-workflows-public/.github/workflows/python-release.yml@<40-char-sha> # v1.3.0
+    uses: threatpatrols/github-workflows-public/.github/workflows/python-release.yml@<40-char-sha> # v1.0.0
     permissions:
       id-token: write
       attestations: write
       contents: write
 ```
 
-## `python-publish.yml` *(Retained for `v1.x` compatibility)*
+## `python-publish.yml` *(Non-PyPI / GitHub-Release-Only)*
 
 All-in-one release workflow for non-PyPI / GitHub-Release-only callers (`publish_pypi: false`). **Do not use `publish_pypi: true` with PyPI OIDC Trusted Publishing** — PyPI rejects reusable-workflow `job_workflow_ref` claims; use the composable `python-build.yml` + inline `publish-pypi` + `python-release.yml` pattern above instead.
 
@@ -173,7 +173,7 @@ permissions: {}
 
 jobs:
   tests:
-    uses: threatpatrols/github-workflows-public/.github/workflows/python-test.yml@<40-char-sha> # v1.2.0
+    uses: threatpatrols/github-workflows-public/.github/workflows/python-test.yml@<40-char-sha> # v1.0.0
     permissions:
       contents: read
     with:
@@ -181,11 +181,12 @@ jobs:
 
   publish:
     needs: [tests]
-    uses: threatpatrols/github-workflows-public/.github/workflows/python-publish.yml@<40-char-sha> # v1.2.0
+    uses: threatpatrols/github-workflows-public/.github/workflows/python-publish.yml@<40-char-sha> # v1.0.0
     permissions:
       contents: write
       id-token: write
       attestations: write
     with:
       version_file: src/my_package/__init__.py
+      publish_pypi: false
 ```
