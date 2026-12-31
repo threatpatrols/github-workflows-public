@@ -112,7 +112,7 @@ docs/
     ├── index.md
     └── assets/
         ├── css/extra.css
-        └── img/psa-intelligence-logo-256w.png
+        └── img/logo.svg
 ```
 
 Ensure `.gitignore` ignores both `docs/site/` and `docs/.cache/`.
